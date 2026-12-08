@@ -43,13 +43,11 @@ module i2c_clk_gen (
 
     always @(posedge pclk or negedge presetn) begin
         if (!presetn) begin
-            // Khi reset, trạng thái mặc định của bus I2C (nhờ trở kéo lên) là mức 1
             scl_d1 <= 1'b1;
             scl_d2 <= 1'b1;
             sda_d1 <= 1'b1;
             sda_d2 <= 1'b1;
         end else begin
-            // TODO 1: Nối tầng Flip-Flop thứ nhất (nhận từ pad_i) và thứ hai (nhận từ d1)
             scl_d1 <= scl_pad_i;
             scl_d2 <= scl_d1;
             sda_d1 <= sda_pad_i;
@@ -88,8 +86,6 @@ module i2c_clk_gen (
             cnt       <= cnt;
             tick_4x_o <= 1'b0;
         end else begin
-            // TODO 3: Nếu cnt == 0 thì nạp lại cnt <= prescale_i và bật tick_4x_o <= 1'b1;
-            //         Ngược lại (cnt != 0) thì giảm cnt đi 1 và tắt tick_4x_o <= 1'b0;
             if (cnt == 0) begin 
                 cnt <= prescale_i;
                 tick_4x_o <= 1'b1;
