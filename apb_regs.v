@@ -19,10 +19,6 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
-
-// File: rtl/apb_regs.v
-// Description: APB Slave Interface & Register File for I2C Master IP
-
 module apb_regs (
     input  wire        pclk,
     input  wire        presetn,      // Active-low reset
@@ -127,9 +123,6 @@ module apb_regs (
             cmd_rd_o  <= 1'b0;
             cmd_wr_o  <= 1'b0;
         end else if (apb_write && (paddr == ADDR_CMD) && (!tip || cmd_done_i)) begin
-            // FIX: chi nhan lenh moi khi ranh (hoac dung chu ky done) -> khong ghi de lenh dang chay
-            //      va khong bi nuot khi trung chu ky cmd_done_i
-            // TODO 2: Gán pwdata[0..4] vào cmd_sta_o, cmd_sto_o, cmd_rd_o, cmd_wr_o, cmd_ack_o
             cmd_sta_o <= pwdata[0];
             cmd_sto_o <= pwdata[1];
             cmd_rd_o  <= pwdata[2];
@@ -154,7 +147,6 @@ module apb_regs (
                 rx_ack_reg <= rx_ack_i; // Chốt bit ACK từ FSM
                 irq_flag   <= 1'b1;     // Bật cờ ngắt khi xong lệnh
             end else if (apb_write && (paddr == ADDR_SR) && pwdata[3]) begin
-                // TODO 3: Xóa cờ irq_flag về 0 khi CPU ghi 1 vào bit [3] (Write-1-to-Clear)
                 irq_flag <= 1'b0;
                 
             end
@@ -184,7 +176,6 @@ module apb_regs (
     // -------------------------------------------------------------------------
     // 5. Đầu ra Ngắt (Interrupt Output)
     // -------------------------------------------------------------------------
-    // TODO 5: Viết lệnh assign cho i2c_irq (chỉ bật lên 1 khi cả irq_flag và irq_en đều bằng 1)
     assign i2c_irq = irq_flag & irq_en;
     
 endmodule
