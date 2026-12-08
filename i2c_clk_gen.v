@@ -24,27 +24,20 @@ module i2c_clk_gen (
     input  wire        pclk,
     input  wire        presetn,
 
-    input  wire        core_en_i,      // Từ apb_regs: Cho phép bộ đếm chạy
-    input  wire [15:0] prescale_i,     // Từ apb_regs: Hệ số chia tần
-
-    // Tín hiệu vật lý từ chân Pin ngoài vào
+    input  wire        core_en_i,      
+    input  wire [15:0] prescale_i,     
+    
     input  wire        scl_pad_i,
     input  wire        sda_pad_i,
 
-    // Trạng thái điều khiển SCL hiện tại từ FSM (để phát hiện Clock Stretching)
-    input  wire        scl_oe_i,       // 1: Master đang kéo SCL=0; 0: Master thả SCL=Z (mức 1)
-
-    // Tín hiệu đã đồng bộ hóa sang miền pclk (đưa vào FSM)
+    input  wire        scl_oe_i,      
+    
     output wire        scl_sync_o,
     output wire        sda_sync_o,
 
-    // Xung điều khiển 1-clock pulse cho FSM
     output reg         tick_4x_o
 );
 
-    // -------------------------------------------------------------------------
-    // 1. Bộ đồng bộ 2-FF (2-Stage Synchronizer) chống Metastability
-    // -------------------------------------------------------------------------
     reg scl_d1, scl_d2;
     reg sda_d1, sda_d2;
 
@@ -67,12 +60,6 @@ module i2c_clk_gen (
     assign scl_sync_o = scl_d2;
     assign sda_sync_o = sda_d2;
 
-    // -------------------------------------------------------------------------
-    // 2. Phát hiện Clock Stretching từ Slave
-    // -------------------------------------------------------------------------
-    // Master thả nổi SCL (scl_oe_i == 0 -> kỳ vọng SCL lên 1), nhưng đường dây thực tế vẫn ở 0
-    // TODO 2: Viết biểu thức tổ hợp cho wire clk_stretch
-    // FIX: tri hoan scl_oe_i 2 FF cho khop do tre cua scl_sync_o, tranh bao stretch gia
     reg scl_oe_d1, scl_oe_d2;
     always @(posedge pclk or negedge presetn) begin
         if (!presetn) begin
@@ -86,9 +73,6 @@ module i2c_clk_gen (
 
     wire clk_stretch = !scl_oe_d2 && !scl_sync_o;
 
-    // -------------------------------------------------------------------------
-    // 3. Bộ đếm Prescaler tạo xung tick_4x_o
-    // -------------------------------------------------------------------------
     reg [15:0] cnt;
 
     always @(posedge pclk or negedge presetn) begin
