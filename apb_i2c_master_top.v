@@ -19,10 +19,6 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
-
-// File: rtl/apb_i2c_master_top.v
-// Description: Top-level wrapper connecting APB Registers, Clock Gen, and Core FSM
-
 module apb_i2c_master_top (
     input  wire        pclk,
     input  wire        presetn,
@@ -57,7 +53,6 @@ module apb_i2c_master_top (
     wire        scl_sync, sda_sync;
     wire        tick_4x;
 
-    // 1. Khối Thanh ghi APB (apb_regs)
     apb_regs u_apb_regs (
         .pclk       (pclk),
         .presetn    (presetn),
@@ -84,7 +79,6 @@ module apb_i2c_master_top (
         .rx_ack_i   (rx_ack)
     );
 
-    // 2. Khối Chia tần & Đồng bộ tín hiệu (i2c_clk_gen)
     i2c_clk_gen u_i2c_clk_gen (
         .pclk       (pclk),
         .presetn    (presetn),
@@ -98,7 +92,6 @@ module apb_i2c_master_top (
         .tick_4x_o  (tick_4x)
     );
 
-    // 3. Khối Máy trạng thái trung tâm (i2c_core_fsm)
     i2c_core_fsm u_i2c_core_fsm (
         .pclk       (pclk),
         .presetn    (presetn),
